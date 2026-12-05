@@ -1,0 +1,132 @@
+---
+import { History, Layers, Network, Users } from 'lucide-astro';
+import { aboutStats } from '../data/about.js';
+import { organizationPeriod } from '../data/organization.js';
+
+const icons = [History, Users, Network, Layers];
+---
+
+<section
+  id="statistik"
+  aria-label="Statistik organisasi UKM PCC"
+  class="relative overflow-hidden bg-pcc-dark py-14 text-white sm:py-16"
+>
+  <div class="bg-grid-dark pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
+  <div class="container-pcc relative">
+    <div class="reveal flex flex-col gap-4 border-b border-white/12 pb-8 md:flex-row md:items-end md:justify-between">
+      <div>
+        <span class="text-eyebrow text-white/55">PCC dalam angka</span>
+        <h2 class="text-h2 mt-3 text-white">Kapasitas yang bertumbuh bersama.</h2>
+      </div>
+      <p class="max-w-sm text-xs leading-relaxed text-white/50 sm:text-[13px]">
+        Data kepengurusan periode {organizationPeriod}. Angka diperbarui mengikuti struktur resmi
+        organisasi.
+      </p>
+    </div>
+
+    <div class="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 lg:gap-x-0">
+      {
+        aboutStats.map((stat, index) => {
+          const Icon = icons[index];
+          return (
+            <div
+              class:list={[
+                'reveal relative lg:px-8',
+                index !== 0 && 'lg:border-l lg:border-white/12',
+                index === 0 && 'lg:pl-0',
+                index === aboutStats.length - 1 && 'lg:pr-0',
+              ]}
+              style={`--reveal-delay: ${index * 70}ms`}
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold tracking-[0.16em] text-white/50 uppercase">
+                  {stat.label}
+                </span>
+                <Icon class="h-4 w-4 text-white/35" aria-hidden="true" />
+              </div>
+
+              <div class="mt-4 flex items-baseline gap-1">
+                <span
+                  class="stat-counter text-3xl font-extrabold tracking-[-0.03em] text-white tabular-nums sm:text-4xl lg:text-[2.75rem]"
+                  data-target={stat.value}
+                  data-static={stat.isYear ? 'true' : 'false'}
+                >
+                  {stat.value}
+                </span>
+                {stat.suffix && (
+                  <span class="text-xl font-extrabold text-pcc-soft/70">{stat.suffix}</span>
+                )}
+              </div>
+
+              <p class="mt-2 text-[11px] leading-relaxed text-white/45">
+                {stat.isYear ? 'Sejak berdiri di Polines' : 'Berdasarkan data kepengurusan resmi'}
+              </p>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const initStats = () => {
+    const counters = document.querySelectorAll<HTMLElement>('.stat-counter');
+    if (counters.length === 0) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const finalize = (el: HTMLElement) => {
+      el.textContent = String(el.dataset.target ?? '0');
+    };
+
+    const animate = (el: HTMLElement) => {
+      if (el.dataset.animated === 'true') return;
+      el.dataset.animated = 'true';
+
+      const target = Number(el.dataset.target ?? '0');
+      if (el.dataset.static === 'true' || prefersReduced) {
+        finalize(el);
+        return;
+      }
+
+      const duration = 1150;
+      const start = performance.now();
+
+      const step = (now: number) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = String(Math.round(target * eased));
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          finalize(el);
+        }
+      };
+
+      requestAnimationFrame(step);
+    };
+
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+      counters.forEach(animate);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animate(entry.target as HTMLElement);
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+
+    counters.forEach((el) => observer.observe(el));
+  };
+
+  document.addEventListener('astro:page-load', initStats);
+</script>

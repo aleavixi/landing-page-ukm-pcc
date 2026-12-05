@@ -1,0 +1,288 @@
+---
+import { ArrowRight, ArrowUpRight, CheckCircle2, Mail, X } from 'lucide-astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  eyebrow?: string;
+}
+
+const {
+  title = 'Siap bertumbuh bersama PCC?',
+  description = 'Jadilah bagian dari komunitas yang terus belajar, berkarya, dan berbagi pengetahuan di bidang teknologi.',
+  eyebrow = 'Open Community',
+} = Astro.props;
+
+const steps = [
+  'Pantau pengumuman open recruitment resmi UKM PCC.',
+  'Pilih divisi atau departemen yang paling sesuai dengan minatmu.',
+  'Ikuti seluruh tahapan seleksi dan mulai bertumbuh bersama.',
+];
+
+const divisionOptions = [
+  'Divisi HRD',
+  'Divisi Humas',
+  'Divisi KRT',
+  'Divisi Redaksi',
+  'Divisi Workshop',
+  'Departemen Software',
+  'Departemen Network',
+  'Departemen Multimedia',
+];
+---
+
+<section id="gabung" class="relative overflow-hidden bg-pcc-deep text-white">
+  <div class="bg-grid-dark pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute -top-32 -right-20 h-96 w-96 rounded-full bg-pcc-cobalt/20 blur-3xl"
+    aria-hidden="true"
+  ></div>
+
+  <div class="container-pcc relative py-14 sm:py-16 lg:py-20">
+    <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-7">
+        <span class="chip chip-dark">{eyebrow}</span>
+        <h2 class="text-h2 mt-5 max-w-2xl text-white balance">{title}</h2>
+        <p class="text-lead mt-4 max-w-xl text-white/65 pretty">{description}</p>
+
+        <div class="mt-7 flex flex-wrap gap-3">
+          <button id="open-join-modal" type="button" class="btn btn-light">
+            <span>Gabung Bersama PCC</span>
+            <ArrowRight aria-hidden="true" />
+          </button>
+          <a href="/kontak" class="btn btn-ghost">
+            <Mail aria-hidden="true" />
+            <span>Hubungi Sekretariat</span>
+          </a>
+        </div>
+
+        <p class="mt-5 max-w-md text-xs leading-relaxed text-white/45">
+          Informasi resmi open recruitment diumumkan melalui Instagram
+          <a
+            href="https://www.instagram.com/pccpolines/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-semibold text-white/75 underline underline-offset-4 hover:text-white"
+          >
+            @pccpolines
+          </a>.
+        </p>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="rounded-2xl border border-white/12 bg-white/[0.05] p-5 sm:p-6">
+          <p class="text-[10px] font-bold tracking-[0.16em] text-white/50 uppercase">
+            Alur bergabung
+          </p>
+          <ol class="mt-4 space-y-4">
+            {
+              steps.map((step, index) => (
+                <li class="flex items-start gap-3">
+                  <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[11px] font-bold text-white/80 tabular-nums">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span class="pt-0.5 text-sm leading-relaxed text-white/70">{step}</span>
+                </li>
+              ))
+            }
+          </ol>
+          <a
+            href="/struktur"
+            class="mt-5 inline-flex items-center gap-1.5 border-t border-white/10 pt-4 text-xs font-bold text-white/80 transition-colors hover:text-white"
+          >
+            Lihat divisi dan departemen
+            <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join preview modal -->
+  <div
+    id="join-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="join-modal-title"
+    aria-hidden="true"
+    class="overlay fixed inset-0 z-[120] flex items-center justify-center bg-pcc-dark/80 p-4 backdrop-blur-sm"
+  >
+    <div class="overlay-panel relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-pcc-border bg-white p-6 text-pcc-ink shadow-2xl sm:p-8">
+      <button
+        id="close-join-modal"
+        type="button"
+        aria-label="Tutup jendela minat bergabung"
+        class="absolute top-4 right-4 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-pcc-muted transition-colors hover:bg-pcc-soft hover:text-pcc-ink"
+      >
+        <X class="h-5 w-5" aria-hidden="true" />
+      </button>
+
+      <div id="join-form-container">
+        <p class="text-[10px] font-bold tracking-[0.16em] text-pcc-cobalt uppercase">
+          Minat Bergabung
+        </p>
+        <h3 id="join-modal-title" class="mt-1.5 text-2xl font-extrabold tracking-tight text-pcc-ink">
+          Mulai dari minatmu.
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-pcc-muted">
+          Isi data singkat berikut untuk melihat ringkasan minat. Pendaftaran resmi tetap mengikuti
+          pengumuman UKM PCC.
+        </p>
+
+        <form id="join-interest-form" class="mt-6 space-y-4" novalidate>
+          <div>
+            <label for="join-name" class="block text-[11px] font-bold tracking-wide text-pcc-ink uppercase">
+              Nama Lengkap
+            </label>
+            <input
+              id="join-name"
+              name="name"
+              type="text"
+              required
+              autocomplete="name"
+              placeholder="Contoh: Budi Santoso"
+              class="field mt-1.5"
+            />
+          </div>
+
+          <div>
+            <label for="join-email" class="block text-[11px] font-bold tracking-wide text-pcc-ink uppercase">
+              Email Mahasiswa
+            </label>
+            <input
+              id="join-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="nama@mahasiswa.polines.ac.id"
+              class="field mt-1.5"
+            />
+          </div>
+
+          <div>
+            <label for="join-division" class="block text-[11px] font-bold tracking-wide text-pcc-ink uppercase">
+              Minat Divisi
+            </label>
+            <select id="join-division" name="division" class="field mt-1.5">
+              {divisionOptions.map((option) => <option value={option}>{option}</option>)}
+            </select>
+          </div>
+
+          <p id="join-error" class="hidden text-xs font-semibold text-red-600" role="alert">
+            Mohon lengkapi nama dan email yang valid.
+          </p>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button
+              id="cancel-join-modal"
+              type="button"
+              class="btn btn-secondary btn-sm"
+            >
+              Batal
+            </button>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan Minat</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="join-success-container" class="hidden py-4 text-center">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+          <CheckCircle2 class="h-7 w-7" aria-hidden="true" />
+        </div>
+        <h4 class="mt-4 text-xl font-extrabold tracking-tight text-pcc-ink">Minat tercatat.</h4>
+        <p id="join-success-text" class="mt-2 text-sm leading-relaxed text-pcc-muted"></p>
+        <p class="mt-3 rounded-xl bg-pcc-surface p-3 text-xs leading-relaxed text-pcc-muted">
+          Pratinjau ini berjalan di sisi klien. Ikuti kanal resmi UKM PCC untuk informasi pendaftaran
+          dan seleksi.
+        </p>
+        <button id="done-join-modal" type="button" class="btn btn-primary btn-sm mt-6">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const initJoinModal = () => {
+    const openBtn = document.getElementById('open-join-modal');
+    const modal = document.getElementById('join-modal');
+    const closeBtn = document.getElementById('close-join-modal');
+    const cancelBtn = document.getElementById('cancel-join-modal');
+    const doneBtn = document.getElementById('done-join-modal');
+    const form = document.getElementById('join-interest-form') as HTMLFormElement | null;
+    const formContainer = document.getElementById('join-form-container');
+    const successContainer = document.getElementById('join-success-container');
+    const successText = document.getElementById('join-success-text');
+    const errorEl = document.getElementById('join-error');
+
+    if (!openBtn || !modal) return;
+
+    const setOpen = (open: boolean) => {
+      modal.classList.toggle('is-open', open);
+      modal.setAttribute('aria-hidden', String(!open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        formContainer?.classList.remove('hidden');
+        successContainer?.classList.add('hidden');
+        errorEl?.classList.add('hidden');
+        document.getElementById('join-name')?.focus();
+      } else {
+        openBtn.focus();
+      }
+    };
+
+    if (!openBtn.dataset.bound) {
+      openBtn.dataset.bound = 'true';
+      openBtn.addEventListener('click', () => setOpen(true));
+    }
+
+    [closeBtn, cancelBtn, doneBtn].forEach((btn) => {
+      if (!btn || btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => setOpen(false));
+    });
+
+    if (!modal.dataset.bound) {
+      modal.dataset.bound = 'true';
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) setOpen(false);
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (!modal.classList.contains('is-open')) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setOpen(false);
+        }
+      });
+    }
+
+    if (form && !form.dataset.bound) {
+      form.dataset.bound = 'true';
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const name = String(data.get('name') ?? '').trim();
+        const email = String(data.get('email') ?? '').trim();
+        const division = String(data.get('division') ?? 'Divisi Pilihan');
+
+        if (!name || !email || !email.includes('@')) {
+          errorEl?.classList.remove('hidden');
+          return;
+        }
+
+        errorEl?.classList.add('hidden');
+        if (successText) {
+          successText.textContent = `Terima kasih, ${name}. Minatmu pada ${division} telah tercatat pada pratinjau ini.`;
+        }
+        formContainer?.classList.add('hidden');
+        successContainer?.classList.remove('hidden');
+        form.reset();
+      });
+    }
+  };
+
+  document.addEventListener('astro:page-load', initJoinModal);
+</script>

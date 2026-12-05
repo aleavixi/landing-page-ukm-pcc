@@ -1,0 +1,68 @@
+---
+import { ChevronRight } from 'lucide-astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  breadcrumbLabel: string;
+  index?: string;
+  meta?: string;
+}
+
+const { eyebrow, title, description, breadcrumbLabel, index, meta } = Astro.props;
+---
+
+<section class="relative overflow-hidden bg-pcc-dark text-white">
+  <div class="bg-grid-dark pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute -top-40 right-0 h-[28rem] w-[28rem] rounded-full bg-pcc-cobalt/20 blur-3xl"
+    aria-hidden="true"
+  ></div>
+
+  <div class="container-pcc relative py-12 sm:py-16 lg:py-20">
+    <nav
+      aria-label="Breadcrumb"
+      class="hero-enter flex flex-wrap items-center gap-2 text-xs font-semibold text-white/55 sm:text-[13px]"
+    >
+      <a href="/" class="transition-colors hover:text-white">Beranda</a>
+      <ChevronRight class="h-3.5 w-3.5 text-white/35" aria-hidden="true" />
+      <span class="text-white/90" aria-current="page">{breadcrumbLabel}</span>
+    </nav>
+
+    <div class="mt-8 grid items-end gap-8 lg:grid-cols-12">
+      <div class="lg:col-span-9">
+        <span class="hero-enter chip chip-dark" style="--enter-delay: 40ms">{eyebrow}</span>
+
+        <h1 class="hero-enter text-h1 mt-5 max-w-4xl text-white" style="--enter-delay: 100ms">
+          {title}
+        </h1>
+
+        <p
+          class="hero-enter text-lead mt-4 max-w-2xl text-white/70"
+          style="--enter-delay: 160ms"
+        >
+          {description}
+        </p>
+
+        {
+          meta && (
+            <p class="hero-enter mt-6 text-xs font-semibold tracking-wide text-white/50" style="--enter-delay: 220ms">
+              {meta}
+            </p>
+          )
+        }
+      </div>
+
+      {
+        index && (
+          <div class="hidden justify-end lg:col-span-3 lg:flex" aria-hidden="true">
+            <span class="-mb-4 text-[7rem] leading-none font-extrabold tracking-tighter text-white/[0.07] xl:text-[8.5rem]">
+              {index}
+            </span>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>

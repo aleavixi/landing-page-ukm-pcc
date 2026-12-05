@@ -1,0 +1,69 @@
+---
+import { Expand } from 'lucide-astro';
+
+interface Props {
+  src: string;
+  thumb?: string;
+  alt: string;
+  title: string;
+  category: string;
+  index: number;
+  spanClass?: string;
+  delayMs?: number;
+  eager?: boolean;
+}
+
+const {
+  src,
+  thumb,
+  alt,
+  title,
+  category,
+  index,
+  spanClass = '',
+  delayMs = 0,
+  eager = false,
+} = Astro.props;
+---
+
+<button
+  type="button"
+  data-gallery-trigger
+  data-index={index}
+  data-src={src}
+  data-alt={alt}
+  data-title={title}
+  data-category={category}
+  aria-label={`Lihat foto ${title} (${category}) dalam ukuran penuh`}
+  class:list={[
+    'reveal group relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-2xl border border-pcc-border bg-pcc-soft text-left transition-[border-color,box-shadow] duration-300 hover:border-pcc-primary/40 hover:shadow-[0_16px_36px_-24px_rgba(2,40,89,0.5)] focus-visible:outline-2 focus-visible:outline-pcc-primary',
+    spanClass,
+  ]}
+  style={`--reveal-delay: ${delayMs}ms`}
+>
+  <img
+    src={thumb ?? src}
+    alt={alt}
+    width="800"
+    height="600"
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    class="h-full w-full object-cover object-center transition-transform duration-[600ms] ease-out group-hover:scale-[1.05]"
+  />
+
+  <div
+    class="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-pcc-dark/90 via-pcc-dark/25 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+  >
+    <div class="flex justify-end">
+      <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/95 text-pcc-primary shadow-sm">
+        <Expand class="h-4 w-4" aria-hidden="true" />
+      </span>
+    </div>
+    <div>
+      <span class="inline-block rounded-md bg-pcc-primary px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
+        {category}
+      </span>
+      <p class="mt-1.5 text-sm leading-snug font-bold text-white sm:text-[0.95rem]">{title}</p>
+    </div>
+  </div>
+</button>

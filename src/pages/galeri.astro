@@ -1,0 +1,91 @@
+---
+import { Camera, Images, Layers } from 'lucide-astro';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import GalleryGrid from '../components/GalleryGrid.astro';
+import CTA from '../components/CTA.astro';
+import { galleryItems } from '../data/gallery.js';
+
+const categoryCount = new Set(galleryItems.map((item) => item.category)).size;
+---
+
+<Layout
+  title="Galeri — UKM PCC Politeknik Negeri Semarang"
+  description="Dokumentasi kegiatan, kebersamaan, dan kolaborasi anggota UKM PCC Politeknik Negeri Semarang dalam berbagai program kerja."
+>
+  <main id="main-content">
+    <PageHeader
+      eyebrow="Dokumentasi"
+      title="Momen yang tumbuh menjadi cerita."
+      description="Potret kebersamaan, pembelajaran, dan kolaborasi anggota dalam berbagai rangkaian kegiatan UKM PCC."
+      breadcrumbLabel="Galeri"
+      index="04"
+      meta="Dokumentasi resmi UKM PCC Politeknik Negeri Semarang"
+    />
+
+    <!-- Ringkasan -->
+    <section class="border-b border-pcc-line bg-white py-10 sm:py-12">
+      <div class="container-pcc">
+        <div class="reveal grid gap-4 sm:grid-cols-3">
+          <div class="flex items-center gap-3.5 rounded-xl border border-pcc-border bg-pcc-surface px-4 py-4">
+            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-pcc-primary">
+              <Images class="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p class="text-xl font-extrabold tracking-tight text-pcc-ink tabular-nums">
+                {galleryItems.length}
+              </p>
+              <p class="text-[11px] font-semibold text-pcc-muted">Foto dokumentasi</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3.5 rounded-xl border border-pcc-border bg-pcc-surface px-4 py-4">
+            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-pcc-primary">
+              <Layers class="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p class="text-xl font-extrabold tracking-tight text-pcc-ink tabular-nums">
+                {categoryCount}
+              </p>
+              <p class="text-[11px] font-semibold text-pcc-muted">Kategori dokumentasi</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3.5 rounded-xl border border-pcc-border bg-pcc-surface px-4 py-4">
+            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-pcc-primary">
+              <Camera class="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p class="text-sm font-extrabold tracking-tight text-pcc-ink">Arsip PCC</p>
+              <p class="text-[11px] font-semibold text-pcc-muted">Dokumentasi kegiatan resmi</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Galeri -->
+    <section class="section border-b border-pcc-line bg-pcc-surface">
+      <div class="container-pcc">
+        <div class="reveal mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span class="text-eyebrow text-pcc-primary">Arsip Visual</span>
+            <h2 class="text-h2 mt-3 text-pcc-ink">Jelajahi dokumentasi kegiatan.</h2>
+          </div>
+          <p class="max-w-md text-sm leading-relaxed text-pcc-muted">
+            Pilih kategori untuk mempersempit tampilan, lalu klik foto untuk melihatnya dalam ukuran
+            penuh.
+          </p>
+        </div>
+
+        <GalleryGrid
+          items={galleryItems}
+          showFilter={true}
+          layout="mosaic"
+          pageSize={8}
+          eagerFirst={true}
+        />
+      </div>
+    </section>
+
+    <CTA />
+  </main>
+</Layout>

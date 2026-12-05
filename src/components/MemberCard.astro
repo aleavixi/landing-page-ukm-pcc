@@ -1,0 +1,81 @@
+---
+interface Props {
+  fullName: string;
+  shortName?: string;
+  role: string;
+  unit: string;
+  photo: string;
+  description?: string;
+  featured?: boolean;
+  priority?: boolean;
+  delayMs?: number;
+}
+
+const {
+  fullName,
+  shortName,
+  role,
+  unit,
+  photo,
+  description,
+  featured = false,
+  priority = false,
+  delayMs = 0,
+} = Astro.props;
+---
+
+<article
+  class:list={[
+    'reveal group card card-hover relative flex flex-col overflow-hidden',
+    featured && 'border-pcc-primary/20 bg-pcc-surface',
+  ]}
+  style={`--reveal-delay: ${delayMs}ms`}
+>
+  <div class="relative aspect-[5/8] w-full overflow-hidden bg-pcc-soft">
+    <img
+      src={photo}
+      alt={`Foto profil ${fullName} — ${role} (${unit})`}
+      width="400"
+      height="640"
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchpriority={priority ? 'high' : 'auto'}
+      class="h-full w-full object-cover object-center transition-transform duration-[550ms] ease-out group-hover:scale-[1.035]"
+    />
+    <span
+      class="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full border border-white/70 bg-white/95 px-2.5 py-1 text-[10px] font-bold tracking-wide text-pcc-primary uppercase shadow-sm"
+    >
+      {unit}
+    </span>
+  </div>
+
+  <div class="flex flex-1 flex-col p-4 sm:p-[1.15rem]">
+    <p class="text-[10.5px] font-bold tracking-[0.14em] text-pcc-cobalt uppercase">{role}</p>
+
+    <h3
+      class:list={[
+        'mt-1.5 leading-snug font-bold text-pcc-ink',
+        featured ? 'text-[1.0625rem]' : 'text-[0.95rem]',
+      ]}
+    >
+      {fullName}
+    </h3>
+
+    {
+      shortName && shortName !== fullName && (
+        <p class="mt-0.5 text-xs font-medium text-pcc-muted">Panggilan: {shortName}</p>
+      )
+    }
+
+    {
+      description && (
+        <p class="mt-2.5 line-clamp-3 text-xs leading-relaxed text-pcc-muted">{description}</p>
+      )
+    }
+  </div>
+
+  <span
+    class="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-pcc-primary transition-transform duration-300 group-hover:scale-x-100"
+    aria-hidden="true"
+  ></span>
+</article>

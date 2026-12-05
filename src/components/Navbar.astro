@@ -1,0 +1,225 @@
+---
+import { ArrowUpRight, Menu, X } from 'lucide-astro';
+import { navLinks, siteMeta } from '../data/navigation.js';
+
+const normalizePath = (path: string) => {
+  if (path === '/') return '/';
+  return path.replace(/\/+$/, '');
+};
+
+const currentPath = normalizePath(Astro.url.pathname);
+---
+
+<header
+  id="site-navbar"
+  class="sticky top-0 z-50 w-full border-b border-pcc-border/70 bg-white/92 backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-300"
+>
+  <div class="container-pcc flex h-[4.5rem] items-center justify-between gap-4">
+    <a
+      href="/"
+      class="group flex items-center gap-3 rounded-xl py-1 pr-2"
+      aria-label="UKM PCC — kembali ke beranda"
+    >
+      <span class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-pcc-border bg-white shadow-[0_1px_2px_rgba(2,40,89,0.07)] transition-transform duration-300 group-hover:-translate-y-0.5">
+        <img
+          src="/assets/logo/logo_pcc.webp"
+          alt="Logo resmi UKM PCC"
+          width="40"
+          height="40"
+          class="h-9 w-9 object-contain"
+        />
+      </span>
+      <span class="flex flex-col leading-none">
+        <span class="text-[1.0625rem] font-extrabold tracking-[-0.02em] text-pcc-primary">
+          {siteMeta.shortName}
+        </span>
+        <span class="mt-1 hidden text-[10px] font-semibold tracking-[0.12em] text-pcc-muted uppercase sm:block">
+          {siteMeta.fullName}
+        </span>
+      </span>
+    </a>
+
+    <!-- Desktop navigation -->
+    <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Navigasi utama">
+      {
+        navLinks.map((item) => {
+          const isActive = currentPath === normalizePath(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                'nav-underline rounded-lg px-3.5 py-2.5 text-[0.8125rem] font-semibold transition-colors duration-200',
+                isActive ? 'text-pcc-primary' : 'text-pcc-muted hover:text-pcc-primary',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="flex items-center gap-2.5">
+      <a
+        href="/kontak#gabung"
+        class="btn btn-primary btn-sm group hidden lg:inline-flex"
+      >
+        <span>Gabung PCC</span>
+        <ArrowUpRight aria-hidden="true" />
+      </a>
+
+      <button
+        id="mobile-menu-button"
+        type="button"
+        class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-pcc-border bg-white text-pcc-primary transition-colors hover:bg-pcc-soft lg:hidden"
+        aria-label="Buka menu navigasi"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Menu id="icon-menu-open" class="h-5 w-5" aria-hidden="true" />
+        <X id="icon-menu-close" class="hidden h-5 w-5" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile navigation drawer -->
+  <div
+    id="mobile-menu"
+    inert
+    class="grid grid-rows-[0fr] overflow-hidden border-t border-transparent bg-white transition-[grid-template-rows,border-color] duration-300 ease-out lg:hidden"
+  >
+    <div class="min-h-0">
+      <nav
+        class="container-pcc flex flex-col gap-1 py-4"
+        aria-label="Navigasi mobile"
+      >
+        {
+          navLinks.map((item) => {
+            const isActive = currentPath === normalizePath(item.href);
+            return (
+              <a
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'mobile-nav-link flex min-h-12 items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-colors',
+                  isActive
+                    ? 'bg-pcc-soft text-pcc-primary'
+                    : 'text-pcc-muted hover:bg-pcc-surface hover:text-pcc-primary',
+                ]}
+              >
+                <span>{item.label}</span>
+                {isActive && (
+                  <span class="h-1.5 w-1.5 rounded-full bg-pcc-primary" aria-hidden="true"></span>
+                )}
+              </a>
+            );
+          })
+        }
+        <div class="mt-3 border-t border-pcc-border pt-4">
+          <a
+            href="/kontak#gabung"
+            class="mobile-nav-link btn btn-primary w-full"
+          >
+            <span>Gabung PCC</span>
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+        </div>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+  let updateNavbarAppearance: (() => void) | null = null;
+
+const initNavbar = () => {
+    const navbar = document.getElementById('site-navbar');
+    const menuBtn = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('icon-menu-open');
+    const iconClose = document.getElementById('icon-menu-close');
+    const mobileLinks = document.querySelectorAll<HTMLElement>('.mobile-nav-link');
+
+    if (!navbar || !menuBtn || !mobileMenu || !iconOpen || !iconClose) return;
+
+    updateNavbarAppearance = () => {
+      const scrolled = window.scrollY > 10;
+      navbar.classList.toggle('bg-white/98', scrolled);
+      navbar.classList.toggle('shadow-[0_10px_30px_-24px_rgba(2,40,89,0.6)]', scrolled);
+      navbar.classList.toggle('border-pcc-border', scrolled);
+      navbar.classList.toggle('bg-white/92', !scrolled);
+      navbar.classList.toggle('border-pcc-border/70', !scrolled);
+    };
+
+    const setMenuState = (open: boolean) => {
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+      mobileMenu.classList.toggle('grid-rows-[1fr]', open);
+      mobileMenu.classList.toggle('grid-rows-[0fr]', !open);
+      mobileMenu.classList.toggle('border-pcc-border', open);
+      mobileMenu.classList.toggle('border-transparent', !open);
+      mobileMenu.toggleAttribute('inert', !open);
+      iconOpen.classList.toggle('hidden', open);
+      iconClose.classList.toggle('hidden', !open);
+    };
+
+    if (!menuBtn.dataset.bound) {
+      menuBtn.dataset.bound = 'true';
+      menuBtn.addEventListener('click', () => {
+        setMenuState(menuBtn.getAttribute('aria-expanded') !== 'true');
+      });
+    }
+
+    mobileLinks.forEach((link) => {
+      if (link.dataset.bound) return;
+      link.dataset.bound = 'true';
+      link.addEventListener('click', () => setMenuState(false));
+    });
+
+    if (!document.documentElement.dataset.navBound) {
+      document.documentElement.dataset.navBound = 'true';
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') {
+          setMenuState(false);
+          menuBtn.focus();
+        }
+      });
+
+      document.addEventListener('click', (event) => {
+        const target = event.target as Node | null;
+        if (
+          menuBtn.getAttribute('aria-expanded') === 'true' &&
+          target &&
+          !navbar.contains(target)
+        ) {
+          setMenuState(false);
+        }
+      });
+
+      window.addEventListener(
+        'resize',
+        () => {
+          if (window.innerWidth >= 1024 && menuBtn.getAttribute('aria-expanded') === 'true') {
+            setMenuState(false);
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    if (!document.documentElement.dataset.navScrollBound) {
+      document.documentElement.dataset.navScrollBound = 'true';
+      window.addEventListener(
+        'scroll',
+        () => updateNavbarAppearance?.(),
+        { passive: true }
+      );
+    }
+
+    updateNavbarAppearance();
+  };
+
+  document.addEventListener('astro:page-load', initNavbar);
+</script>

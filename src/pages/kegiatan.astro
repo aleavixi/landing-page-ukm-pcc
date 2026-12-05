@@ -1,0 +1,225 @@
+---
+import { CalendarDays, CheckCircle2, Layers, MapPin } from 'lucide-astro';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ActivityCard from '../components/ActivityCard.astro';
+import CTA from '../components/CTA.astro';
+import { activities } from '../data/activities.js';
+
+const categories = ['Semua', ...Array.from(new Set(activities.map((item) => item.category)))];
+const countFor = (category: string) =>
+  category === 'Semua'
+    ? activities.length
+    : activities.filter((item) => item.category === category).length;
+---
+
+<Layout
+  title="Kegiatan — UKM PCC Politeknik Negeri Semarang"
+  description="Program kerja dan kegiatan resmi UKM PCC: Techcomfest, PCC Class, Goes To Public, Regenerasi, Sidang Umum, Rapat Kerja, dan Farewell Party."
+>
+  <main id="main-content">
+    <PageHeader
+      eyebrow="Agenda & Program"
+      title="Kegiatan yang membentuk pengalaman."
+      description="Dari kompetisi teknologi hingga pengabdian masyarakat, setiap program dirancang untuk memperluas wawasan, keterampilan, dan kontribusi anggota."
+      breadcrumbLabel="Kegiatan"
+      index="03"
+      meta="Program kerja UKM PCC Politeknik Negeri Semarang"
+    />
+
+    <!-- Ringkasan -->
+    <section class="border-b border-pcc-line bg-white py-10 sm:py-12">
+      <div class="container-pcc">
+        <div class="reveal grid gap-4 sm:grid-cols-3">
+          <div class="flex items-center gap-3.5 rounded-xl border border-pcc-border bg-pcc-surface px-4 py-4">
+            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-pcc-primary">
+              <CalendarDays class="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p class="text-xl font-extrabold tracking-tight text-pcc-ink tabular-nums">
+                {activities.length}
+              </p>
+              <p class="text-[11px] font-semibold text-pcc-muted">Program kerja</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3.5 rounded-xl border border-pcc-border bg-pcc-surface px-4 py-4">
+            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-pcc-primary">
+              <Layers class="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p class="text-xl font-extrabold tracking-tight text-pcc-ink tabular-nums">
+                {categories.length - 1}
+              </p>
+              <p class="text-[11px] font-semibold text-pcc-muted">Kategori kegiatan</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3.5 rounded-xl border border-pcc-border bg-pcc-surface px-4 py-4">
+            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-pcc-primary">
+              <MapPin class="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p class="text-sm font-extrabold tracking-tight text-pcc-ink">Polines &amp; Mitra</p>
+              <p class="text-[11px] font-semibold text-pcc-muted">Lokasi pelaksanaan</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar kegiatan -->
+    <section class="section border-b border-pcc-line bg-pcc-surface">
+      <div class="container-pcc" data-activity-root>
+        <div class="reveal flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span class="text-eyebrow text-pcc-primary">Semua Kegiatan</span>
+            <h2 class="text-h2 mt-3 text-pcc-ink">Rangkaian program sepanjang periode.</h2>
+          </div>
+          <p class="max-w-md text-sm leading-relaxed text-pcc-muted">
+            Gunakan filter kategori untuk melihat program yang paling relevan dengan minatmu.
+          </p>
+        </div>
+
+        <div
+          class="reveal mt-8 flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Filter kategori kegiatan"
+        >
+          {
+            categories.map((category, index) => (
+              <button
+                type="button"
+                data-activity-filter={category}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+                class:list={[
+                  'activity-filter-btn inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all duration-200',
+                  index === 0
+                    ? 'bg-pcc-primary text-white shadow-sm'
+                    : 'border border-pcc-border bg-white text-pcc-muted hover:border-pcc-primary/35 hover:text-pcc-primary',
+                ]}
+              >
+                <span>{category}</span>
+                <span
+                  class:list={[
+                    'rounded px-1 text-[10px] font-bold tabular-nums',
+                    index === 0 ? 'bg-white/15 text-white/80' : 'bg-pcc-surface text-pcc-muted',
+                  ]}
+                >
+                  {countFor(category)}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            activities.map((activity, index) => (
+              <ActivityCard
+                title={activity.title}
+                category={activity.category}
+                date={activity.date}
+                location={activity.location}
+                description={activity.description}
+                image={activity.image}
+                thumb={activity.thumb}
+                alt={activity.alt}
+                delayMs={(index % 3) * 60}
+                featured={activity.featured && index === 0}
+              />
+            ))
+          }
+        </div>
+
+        <p
+          data-activity-empty
+          class="mt-8 hidden rounded-xl border border-dashed border-pcc-border bg-white px-5 py-10 text-center text-sm text-pcc-muted"
+        >
+          Belum ada kegiatan pada kategori ini.
+        </p>
+      </div>
+    </section>
+
+    <!-- Catatan -->
+    <section class="border-b border-pcc-line bg-white py-10 sm:py-12">
+      <div class="container-pcc">
+        <div class="reveal flex flex-col gap-4 rounded-2xl border border-pcc-border bg-pcc-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div class="flex items-start gap-3.5">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-pcc-primary">
+              <CheckCircle2 class="h-4 w-4" aria-hidden="true" />
+            </span>
+            <p class="max-w-2xl text-sm leading-relaxed text-pcc-muted">
+              Jadwal dan detail teknis setiap kegiatan dapat berubah. Informasi resmi terbaru
+              diumumkan melalui kanal komunikasi UKM PCC.
+            </p>
+          </div>
+          <a href="/kontak" class="btn btn-secondary btn-sm shrink-0">
+            Hubungi Sekretariat
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <CTA />
+  </main>
+</Layout>
+
+<script>
+  const initActivityFilter = () => {
+    const root = document.querySelector<HTMLElement>('[data-activity-root]');
+    if (!root) return;
+
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-activity-card]'));
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-activity-filter]'));
+    const emptyState = root.querySelector<HTMLElement>('[data-activity-empty]');
+
+    if (cards.length === 0 || buttons.length === 0) return;
+
+    const applyFilter = (category: string) => {
+      let shown = 0;
+
+      cards.forEach((card) => {
+        const match = category === 'Semua' || card.dataset.category === category;
+        card.classList.toggle('hidden', !match);
+        if (match) {
+          card.classList.add('is-visible');
+          shown += 1;
+        }
+      });
+
+      emptyState?.classList.toggle('hidden', shown > 0);
+    };
+
+    buttons.forEach((button) => {
+      if (button.dataset.bound) return;
+      button.dataset.bound = 'true';
+
+      button.addEventListener('click', () => {
+        const selected = button.dataset.activityFilter ?? 'Semua';
+
+        buttons.forEach((other) => {
+          const active = other === button;
+          other.setAttribute('aria-pressed', String(active));
+          other.classList.toggle('bg-pcc-primary', active);
+          other.classList.toggle('text-white', active);
+          other.classList.toggle('shadow-sm', active);
+          other.classList.toggle('border', !active);
+          other.classList.toggle('border-pcc-border', !active);
+          other.classList.toggle('bg-white', !active);
+          other.classList.toggle('text-pcc-muted', !active);
+
+          const count = other.querySelector('span:last-child');
+          if (count) {
+            count.classList.toggle('bg-white/15', active);
+            count.classList.toggle('text-white/80', active);
+            count.classList.toggle('bg-pcc-surface', !active);
+            count.classList.toggle('text-pcc-muted', !active);
+          }
+        });
+
+        applyFilter(selected);
+      });
+    });
+  };
+
+  document.addEventListener('astro:page-load', initActivityFilter);
+</script>

@@ -1,0 +1,88 @@
+---
+import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-astro';
+
+interface Props {
+  title: string;
+  category: string;
+  date: string;
+  location: string;
+  description: string;
+  image: string;
+  thumb?: string;
+  alt: string;
+  delayMs?: number;
+  featured?: boolean;
+}
+
+const {
+  title,
+  category,
+  date,
+  location,
+  description,
+  image,
+  thumb,
+  alt,
+  delayMs = 0,
+  featured = false,
+} = Astro.props;
+---
+
+<article
+  data-activity-card
+  data-category={category}
+  class:list={[
+    'reveal group card card-hover flex flex-col overflow-hidden',
+    featured && 'border-pcc-primary/20',
+  ]}
+  style={`--reveal-delay: ${delayMs}ms`}
+>
+  <div class="relative aspect-[16/10] w-full overflow-hidden bg-pcc-soft">
+    <img
+      src={thumb ?? image}
+      alt={alt}
+      width="720"
+      height="450"
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-cover object-center transition-transform duration-[600ms] ease-out group-hover:scale-[1.04]"
+    />
+    <span
+      class="absolute top-3.5 left-3.5 rounded-md bg-pcc-primary px-2.5 py-1 text-[10.5px] font-bold tracking-[0.08em] text-white uppercase shadow-sm"
+    >
+      {category}
+    </span>
+  </div>
+
+  <div class="flex flex-1 flex-col p-5 sm:p-6">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-pcc-muted">
+      <span class="inline-flex items-center gap-1.5">
+        <CalendarDays class="h-3.5 w-3.5 text-pcc-primary" aria-hidden="true" />
+        {date}
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <MapPin class="h-3.5 w-3.5 text-pcc-cobalt" aria-hidden="true" />
+        {location}
+      </span>
+    </div>
+
+    <h3
+      class:list={[
+        'mt-3 leading-snug font-bold text-pcc-ink transition-colors duration-200 group-hover:text-pcc-primary',
+        featured ? 'text-xl' : 'text-[1.0625rem]',
+      ]}
+    >
+      {title}
+    </h3>
+
+    <p class="mt-2 flex-1 text-sm leading-relaxed text-pcc-muted">{description}</p>
+
+    <span class="mt-5 inline-flex items-center gap-1.5 border-t border-pcc-line pt-4 text-xs font-bold text-pcc-primary">
+      Dokumentasi kegiatan
+      <ArrowUpRight
+        class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        aria-hidden="true"
+      />
+    </span>
+  </div>
+</article>

@@ -1,0 +1,31 @@
+---
+import { ArrowUpRight } from 'lucide-astro';
+import SectionHeading from './SectionHeading.astro';
+import GalleryGrid from './GalleryGrid.astro';
+import { galleryItems } from '../data/gallery.js';
+---
+
+<section id="galeri" class="section border-b border-pcc-line bg-white">
+  <div class="container-pcc">
+    <SectionHeading
+      eyebrow="Dokumentasi"
+      index="04"
+      title="Momen yang tumbuh menjadi cerita."
+      description="Potret kebersamaan, pembelajaran, dan kolaborasi anggota dalam berbagai rangkaian kegiatan UKM PCC."
+    >
+      <a href="/galeri" class="link-arrow hidden md:inline-flex">
+        Buka galeri lengkap
+        <ArrowUpRight aria-hidden="true" />
+      </a>
+    </SectionHeading>
+
+    <div class="mt-10">
+      <GalleryGrid items={galleryItems} limit={6} layout="mosaic" />
+    </div>
+
+    <a href="/galeri" class="link-arrow mt-7 md:hidden">
+      Buka galeri lengkap
+      <ArrowUpRight aria-hidden="true" />
+    </a>
+  </div>
+</section>

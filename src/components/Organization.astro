@@ -1,0 +1,129 @@
+---
+import { ArrowUpRight, Building2, FlaskConical, Network, Users } from 'lucide-astro';
+import SectionHeading from './SectionHeading.astro';
+import {
+  boardGroups,
+  departmentGroups,
+  divisionGroups,
+  leadership,
+  organizationPeriod,
+  researchGroups,
+  totalMembers,
+} from '../data/organization.js';
+
+const groupCards = [
+  {
+    label: 'Badan Pengurus Harian',
+    description: 'Sekretaris & Bendahara',
+    count: boardGroups.reduce((sum, group) => sum + group.members.length, 0),
+    units: boardGroups.map((group) => group.name),
+    icon: Building2,
+  },
+  {
+    label: 'Penelitian & Pengembangan',
+    description: 'Riset dan inovasi organisasi',
+    count: researchGroups.reduce((sum, group) => sum + group.members.length, 0),
+    units: researchGroups.map((group) => group.name),
+    icon: FlaskConical,
+  },
+  {
+    label: 'Divisi',
+    description: 'Bidang operasional organisasi',
+    count: divisionGroups.reduce((sum, group) => sum + group.members.length, 0),
+    units: divisionGroups.map((group) => group.name.replace('Divisi ', '')),
+    icon: Users,
+  },
+  {
+    label: 'Departemen Teknis',
+    description: 'Software, Network & Multimedia',
+    count: departmentGroups.reduce((sum, group) => sum + group.members.length, 0),
+    units: departmentGroups.map((group) => group.name.replace('Departemen ', '')),
+    icon: Network,
+  },
+];
+---
+
+<section id="struktur" class="section border-b border-pcc-line bg-white">
+  <div class="container-pcc">
+    <SectionHeading
+      eyebrow={`Struktur Organisasi · ${organizationPeriod}`}
+      index="03"
+      title="Kepengurusan yang terarah dan kolaboratif."
+      description={`${totalMembers} pengurus yang bekerja dalam 11 unit untuk menjalankan program kerja, pengembangan anggota, dan keberlanjutan organisasi.`}
+    >
+      <a href="/struktur" class="link-arrow hidden md:inline-flex">
+        Lihat struktur lengkap
+        <ArrowUpRight aria-hidden="true" />
+      </a>
+    </SectionHeading>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+      {
+        leadership.map((person, index) => (
+          <article
+            class="reveal card card-hover group grid overflow-hidden sm:grid-cols-[11rem_1fr]"
+            style={`--reveal-delay: ${index * 80}ms`}
+          >
+            <div class="relative aspect-[5/8] overflow-hidden bg-pcc-soft sm:aspect-auto sm:h-full">
+              <img
+                src={person.photo}
+                alt={`Foto ${person.fullName} — ${person.role}`}
+                width="440"
+                height="704"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="flex flex-col justify-center p-5 sm:p-6">
+              <span class="text-[10px] font-bold tracking-[0.16em] text-pcc-cobalt uppercase">
+                {person.role}
+              </span>
+              <h3 class="mt-1.5 text-xl font-extrabold tracking-[-0.02em] text-pcc-ink">
+                {person.fullName}
+              </h3>
+              <p class="mt-3 text-sm leading-relaxed text-pcc-muted">{person.description}</p>
+              <span class="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-pcc-muted">
+                <span class="h-1.5 w-1.5 rounded-full bg-pcc-primary" aria-hidden="true"></span>
+                {person.unit}
+              </span>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        groupCards.map((group, index) => {
+          const Icon = group.icon;
+          return (
+            <article
+              class="reveal card card-hover flex flex-col p-5"
+              style={`--reveal-delay: ${index * 60}ms`}
+            >
+              <div class="flex items-center justify-between">
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-pcc-soft text-pcc-primary">
+                  <Icon class="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span class="text-2xl font-extrabold tracking-tight text-pcc-primary tabular-nums">
+                  {group.count}
+                </span>
+              </div>
+              <h3 class="mt-4 text-sm font-bold text-pcc-ink">{group.label}</h3>
+              <p class="mt-1 text-[11px] text-pcc-muted">{group.description}</p>
+              <p class="mt-3 border-t border-pcc-line pt-3 text-[11px] leading-relaxed text-pcc-muted">
+                {group.units.join(' · ')}
+              </p>
+            </article>
+          );
+        })
+      }
+    </div>
+
+    <a href="/struktur" class="link-arrow mt-7 md:hidden">
+      Lihat struktur lengkap
+      <ArrowUpRight aria-hidden="true" />
+    </a>
+  </div>
+</section>

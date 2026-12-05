@@ -1,0 +1,409 @@
+---
+import { ChevronLeft, ChevronRight, X } from 'lucide-astro';
+import GalleryCard from './GalleryCard.astro';
+
+interface GalleryItem {
+  id: string;
+  src: string;
+  thumb?: string;
+  title: string;
+  category: string;
+  alt: string;
+  featured?: boolean;
+}
+
+interface Props {
+  items: GalleryItem[];
+  limit?: number;
+  showFilter?: boolean;
+  layout?: 'mosaic' | 'uniform';
+  eagerFirst?: boolean;
+  pageSize?: number;
+}
+
+const {
+  items,
+  limit,
+  showFilter = false,
+  layout = 'mosaic',
+  eagerFirst = false,
+  pageSize,
+} = Astro.props;
+
+const visibleItems = typeof limit === 'number' ? items.slice(0, limit) : items;
+const perPage = pageSize ?? visibleItems.length;
+const categories = ['Semua', ...Array.from(new Set(items.map((item) => item.category)))];
+
+const mosaicSpans = [
+  'col-span-2 sm:col-span-2 sm:row-span-2',
+  'sm:row-span-2',
+  '',
+  'col-span-2',
+  '',
+  '',
+  'sm:col-span-2',
+  '',
+  '',
+];
+
+const spanFor = (index: number) => (layout === 'mosaic' ? mosaicSpans[index % mosaicSpans.length] : '');
+
+const countFor = (category: string) =>
+  category === 'Semua' ? items.length : items.filter((item) => item.category === category).length;
+---
+
+<div data-gallery-root data-page-size={perPage}>
+  {
+    showFilter && (
+      <div class="reveal mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter kategori galeri">
+        {categories.map((category, index) => (
+          <button
+            type="button"
+            data-gallery-filter={category}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            class:list={[
+              'gallery-filter-btn inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all duration-200',
+              index === 0
+                ? 'bg-pcc-primary text-white shadow-sm'
+                : 'border border-pcc-border bg-white text-pcc-muted hover:border-pcc-primary/35 hover:text-pcc-primary',
+            ]}
+          >
+            <span>{category}</span>
+            <span
+              class="rounded bg-pcc-surface px-1 text-[10px] font-bold text-pcc-muted tabular-nums"
+            >
+              {countFor(category)}
+            </span>
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <div
+    class:list={[
+      'grid gap-3 sm:gap-4',
+      layout === 'mosaic'
+        ? 'grid-flow-dense grid-cols-2 auto-rows-[150px] sm:grid-cols-3 sm:auto-rows-[170px] lg:grid-cols-4 lg:auto-rows-[190px]'
+        : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4',
+    ]}
+  >
+    {
+      visibleItems.map((item, index) => (
+        <GalleryCard
+          src={item.src}
+          thumb={item.thumb}
+          alt={item.alt}
+          title={item.title}
+          category={item.category}
+          index={index}
+          spanClass={layout === 'mosaic' ? `row-span-1 ${spanFor(index)}` : ''}
+          delayMs={(index % 4) * 55}
+          eager={eagerFirst && index < 2}
+        />
+      ))
+    }
+  </div>
+
+  <p
+    data-gallery-empty
+    class="hidden rounded-xl border border-dashed border-pcc-border bg-pcc-surface px-5 py-8 text-center text-sm text-pcc-muted"
+  >
+    Belum ada dokumentasi pada kategori ini.
+  </p>
+
+  <div data-gallery-more-wrap class="mt-8 hidden items-center justify-center gap-3">
+    <button
+      type="button"
+      data-gallery-more
+      class="btn btn-secondary"
+    >
+      <span>Muat lebih banyak</span>
+      <span
+        data-gallery-more-count
+        class="rounded bg-pcc-soft px-1.5 py-0.5 text-[10px] font-bold text-pcc-primary tabular-nums"
+      ></span>
+    </button>
+    <p class="text-xs font-medium text-pcc-muted" data-gallery-progress aria-live="polite"></p>
+  </div>
+
+  <!-- Lightbox -->
+  <div
+    id="gallery-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+    aria-hidden="true"
+    class="overlay fixed inset-0 z-[110] flex items-center justify-center bg-pcc-dark/95 p-4 backdrop-blur-sm sm:p-6"
+  >
+    <div class="overlay-panel relative flex w-full max-w-6xl flex-col">
+      <div class="mb-3 flex w-full items-center justify-between gap-3 text-white">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <span
+            id="lightbox-counter"
+            class="shrink-0 rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white/80"
+          >
+            1 / 1
+          </span>
+          <span
+            id="lightbox-category"
+            class="truncate rounded-md bg-pcc-primary px-2.5 py-1 text-[11px] font-bold text-white"
+          >
+            Kategori
+          </span>
+        </div>
+
+        <button
+          id="lightbox-close"
+          type="button"
+          aria-label="Tutup galeri"
+          class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+        >
+          <X class="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div class="relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-black/30">
+        <img
+          id="lightbox-image"
+          alt=""
+          class="max-h-[70vh] w-full object-contain transition-opacity duration-200"
+        />
+
+        <button
+          id="lightbox-prev"
+          type="button"
+          aria-label="Gambar sebelumnya"
+          class="absolute left-2 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-pcc-dark/85 text-white shadow-lg transition-colors hover:bg-pcc-primary sm:left-4 sm:h-11 sm:w-11"
+        >
+          <ChevronLeft class="h-5 w-5" aria-hidden="true" />
+        </button>
+
+        <button
+          id="lightbox-next"
+          type="button"
+          aria-label="Gambar selanjutnya"
+          class="absolute right-2 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-pcc-dark/85 text-white shadow-lg transition-colors hover:bg-pcc-primary sm:right-4 sm:h-11 sm:w-11"
+        >
+          <ChevronRight class="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div class="mt-3 flex flex-col gap-1 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
+        <h2 id="lightbox-title" class="text-sm font-bold text-white sm:text-base"></h2>
+        <p id="lightbox-alt" class="text-xs text-white/55 sm:max-w-xl sm:text-right"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const initGallery = () => {
+    const root = document.querySelector('[data-gallery-root]');
+    if (!root) return;
+
+    const lightbox = root.querySelector<HTMLElement>('#gallery-lightbox');
+    const image = root.querySelector<HTMLImageElement>('#lightbox-image');
+    const titleEl = root.querySelector<HTMLElement>('#lightbox-title');
+    const altEl = root.querySelector<HTMLElement>('#lightbox-alt');
+    const categoryEl = root.querySelector<HTMLElement>('#lightbox-category');
+    const counterEl = root.querySelector<HTMLElement>('#lightbox-counter');
+    const closeBtn = root.querySelector<HTMLButtonElement>('#lightbox-close');
+    const prevBtn = root.querySelector<HTMLButtonElement>('#lightbox-prev');
+    const nextBtn = root.querySelector<HTMLButtonElement>('#lightbox-next');
+    const emptyState = root.querySelector<HTMLElement>('[data-gallery-empty]');
+    const moreWrap = root.querySelector<HTMLElement>('[data-gallery-more-wrap]');
+    const moreButton = root.querySelector<HTMLButtonElement>('[data-gallery-more]');
+    const moreCount = root.querySelector<HTMLElement>('[data-gallery-more-count]');
+    const progress = root.querySelector<HTMLElement>('[data-gallery-progress]');
+
+    if (!lightbox || !image || !titleEl || !altEl || !categoryEl || !counterEl || !closeBtn) return;
+
+    const perPage = Math.max(1, Number(root.dataset.pageSize ?? '0') || 1);
+    let activeCategory = 'Semua';
+    let visibleCount = perPage;
+
+    const getAllTriggers = () =>
+      Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gallery-trigger]'));
+
+    const getVisibleTriggers = () =>
+      getAllTriggers().filter((trigger) => !trigger.classList.contains('hidden'));
+
+    let visible: HTMLButtonElement[] = [];
+    let currentIndex = 0;
+    let lastFocused: HTMLElement | null = null;
+
+    const render = (index: number) => {
+      if (visible.length === 0) return;
+      currentIndex = (index + visible.length) % visible.length;
+      const trigger = visible[currentIndex];
+      const src = trigger.dataset.src ?? '';
+      const alt = trigger.dataset.alt ?? '';
+      const title = trigger.dataset.title ?? '';
+      const category = trigger.dataset.category ?? '';
+
+      image.style.opacity = '0';
+      image.onload = () => {
+        image.style.opacity = '1';
+      };
+      image.src = src;
+      image.alt = alt;
+      if (image.complete) image.style.opacity = '1';
+
+      titleEl.textContent = title;
+      altEl.textContent = alt;
+      categoryEl.textContent = category;
+      counterEl.textContent = `${currentIndex + 1} / ${visible.length}`;
+    };
+
+    const setOpen = (open: boolean) => {
+      lightbox.classList.toggle('is-open', open);
+      lightbox.setAttribute('aria-hidden', String(!open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        closeBtn.focus();
+      } else {
+        lastFocused?.focus();
+      }
+    };
+
+    const openAt = (trigger: HTMLButtonElement, list: HTMLButtonElement[]) => {
+      visible = list;
+      lastFocused = trigger;
+      render(list.indexOf(trigger));
+      setOpen(true);
+    };
+
+    getAllTriggers().forEach((trigger) => {
+      if (trigger.dataset.galleryBound) return;
+      trigger.dataset.galleryBound = 'true';
+      trigger.addEventListener('click', () => openAt(trigger, getVisibleTriggers()));
+    });
+
+    const step = (delta: number) => render(currentIndex + delta);
+
+    if (!closeBtn.dataset.bound) {
+      closeBtn.dataset.bound = 'true';
+      closeBtn.addEventListener('click', () => setOpen(false));
+    }
+
+    if (prevBtn && !prevBtn.dataset.bound) {
+      prevBtn.dataset.bound = 'true';
+      prevBtn.addEventListener('click', () => step(-1));
+    }
+
+    if (nextBtn && !nextBtn.dataset.bound) {
+      nextBtn.dataset.bound = 'true';
+      nextBtn.addEventListener('click', () => step(1));
+    }
+
+    if (!lightbox.dataset.bound) {
+      lightbox.dataset.bound = 'true';
+      lightbox.addEventListener('click', (event) => {
+        if (event.target === lightbox) setOpen(false);
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (!lightbox.classList.contains('is-open')) return;
+
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setOpen(false);
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          step(-1);
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          step(1);
+        } else if (event.key === 'Tab') {
+          const focusables = Array.from(
+            lightbox.querySelectorAll<HTMLElement>('button, [href], input, [tabindex]:not([tabindex="-1"])')
+          ).filter((el) => !el.hasAttribute('disabled'));
+
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+    }
+
+    // Filters & load more
+    const filterButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-gallery-filter]')
+    );
+
+    const updateVisible = (reveal = false) => {
+      const matching = getAllTriggers().filter(
+        (trigger) => activeCategory === 'Semua' || trigger.dataset.category === activeCategory
+      );
+
+      const shownSet = new Set(matching.slice(0, visibleCount));
+
+      getAllTriggers().forEach((trigger) => {
+        const shouldShow = shownSet.has(trigger);
+        trigger.classList.toggle('hidden', !shouldShow);
+        if (shouldShow && reveal) trigger.classList.add('is-visible');
+      });
+
+      const remaining = Math.max(0, matching.length - shownSet.size);
+
+      emptyState?.classList.toggle('hidden', matching.length > 0);
+      if (moreWrap) {
+        moreWrap.classList.toggle('hidden', remaining === 0);
+        moreWrap.classList.toggle('flex', remaining > 0);
+      }
+      if (moreCount) moreCount.textContent = remaining > 0 ? `+${remaining}` : '';
+      if (progress) {
+        progress.textContent =
+          matching.length > 0
+            ? `Menampilkan ${shownSet.size} dari ${matching.length} foto`
+            : '';
+      }
+
+      if (lightbox.classList.contains('is-open')) setOpen(false);
+    };
+
+    filterButtons.forEach((button) => {
+      if (button.dataset.bound) return;
+      button.dataset.bound = 'true';
+      button.addEventListener('click', () => {
+        activeCategory = button.dataset.galleryFilter ?? 'Semua';
+        visibleCount = perPage;
+
+        filterButtons.forEach((other) => {
+          const active = other === button;
+          other.setAttribute('aria-pressed', String(active));
+          other.classList.toggle('bg-pcc-primary', active);
+          other.classList.toggle('text-white', active);
+          other.classList.toggle('shadow-sm', active);
+          other.classList.toggle('border', !active);
+          other.classList.toggle('border-pcc-border', !active);
+          other.classList.toggle('bg-white', !active);
+          other.classList.toggle('text-pcc-muted', !active);
+        });
+
+        updateVisible(true);
+      });
+    });
+
+    if (moreButton && !moreButton.dataset.bound) {
+      moreButton.dataset.bound = 'true';
+      moreButton.addEventListener('click', () => {
+        visibleCount += perPage;
+        updateVisible(true);
+      });
+    }
+
+    updateVisible(false);
+  };
+
+  document.addEventListener('astro:page-load', initGallery);
+</script>

@@ -1,0 +1,236 @@
+---
+import { ArrowUpRight, Building2, FlaskConical, Network, Users } from 'lucide-astro';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import MemberCard from '../components/MemberCard.astro';
+import CTA from '../components/CTA.astro';
+import {
+  boardGroups,
+  departmentGroups,
+  divisionGroups,
+  leadership,
+  organizationPeriod,
+  researchGroups,
+  totalMembers,
+  totalUnits,
+} from '../data/organization.js';
+
+const sections = [
+  {
+    id: 'pengurus-harian',
+    label: 'Badan Pengurus Harian',
+    short: 'BPH',
+    description:
+      'Mengawal administrasi, keuangan, dan keberlangsungan organisasi bersama pimpinan inti.',
+    icon: Building2,
+    groups: boardGroups,
+  },
+  {
+    id: 'litbang',
+    label: 'Penelitian & Pengembangan',
+    short: 'Litbang',
+    description:
+      'Mendorong riset, inovasi, dan pengembangan kapasitas anggota serta organisasi.',
+    icon: FlaskConical,
+    groups: researchGroups,
+  },
+  {
+    id: 'divisi',
+    label: 'Divisi',
+    short: 'Divisi',
+    description:
+      'Menjalankan fungsi operasional organisasi, pengembangan anggota, publikasi, dan kemitraan.',
+    icon: Users,
+    groups: divisionGroups,
+  },
+  {
+    id: 'departemen',
+    label: 'Departemen Teknis',
+    short: 'Departemen',
+    description:
+      'Bidang teknis yang berfokus pada pengembangan software, jaringan, dan multimedia.',
+    icon: Network,
+    groups: departmentGroups,
+  },
+];
+
+const groupCount = (groups: typeof boardGroups) =>
+  groups.reduce((sum, group) => sum + group.members.length, 0);
+---
+
+<Layout
+  title={`Struktur Organisasi — UKM PCC ${organizationPeriod}`}
+  description="Struktur kepengurusan resmi UKM PCC Politeknik Negeri Semarang periode 2026/2027, lengkap dengan pimpinan inti, divisi, dan departemen."
+>
+  <main id="main-content">
+    <PageHeader
+      eyebrow={`Struktur Organisasi · ${organizationPeriod}`}
+      title="Kepengurusan yang terarah dan kolaboratif."
+      description={`${totalMembers} pengurus yang bekerja dalam ${totalUnits} unit untuk menjalankan program kerja, pengembangan anggota, dan keberlanjutan organisasi.`}
+      breadcrumbLabel="Struktur"
+      index="02"
+      meta="Sumber data: struktur resmi UKM PCC Politeknik Negeri Semarang"
+    />
+
+    <!-- Ringkasan -->
+    <section class="border-b border-pcc-line bg-white py-10 sm:py-12">
+      <div class="container-pcc">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {
+            sections.map((section, index) => {
+              const Icon = section.icon;
+              return (
+                <a
+                  href={`#${section.id}`}
+                  class="reveal group card card-hover flex items-center gap-4 p-4"
+                  style={`--reveal-delay: ${index * 55}ms`}
+                >
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-pcc-soft text-pcc-primary">
+                    <Icon class="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block text-[10px] font-bold tracking-[0.14em] text-pcc-muted uppercase">
+                      {section.short}
+                    </span>
+                    <span class="block text-sm font-bold text-pcc-ink transition-colors group-hover:text-pcc-primary">
+                      {groupCount(section.groups)} orang
+                    </span>
+                  </span>
+                  <ArrowUpRight
+                    class="ml-auto h-4 w-4 shrink-0 text-pcc-muted transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-pcc-primary"
+                    aria-hidden="true"
+                  />
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Pimpinan inti -->
+    <section class="section border-b border-pcc-line bg-pcc-surface">
+      <div class="container-pcc">
+        <div class="reveal flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span class="text-eyebrow text-pcc-primary">Pimpinan Inti</span>
+            <h2 class="text-h2 mt-3 text-pcc-ink">Arah dan koordinasi organisasi.</h2>
+          </div>
+          <p class="max-w-sm text-sm leading-relaxed text-pcc-muted">
+            Pimpinan inti bertanggung jawab atas arah strategis, tata kelola, dan sinergi seluruh
+            unit di UKM PCC.
+          </p>
+        </div>
+
+        <div class="mt-9 grid gap-5 lg:grid-cols-2">
+          {
+            leadership.map((person, index) => (
+              <article
+                class="reveal card card-hover group grid overflow-hidden sm:grid-cols-[13rem_1fr]"
+                style={`--reveal-delay: ${index * 80}ms`}
+              >
+                <div class="relative aspect-[5/8] overflow-hidden bg-pcc-soft sm:aspect-auto sm:h-full">
+                  <img
+                    src={person.photo}
+                    alt={`Foto ${person.fullName} — ${person.role}`}
+                    width="440"
+                    height="704"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div class="flex flex-col justify-center p-5 sm:p-6">
+                  <span class="text-[10px] font-bold tracking-[0.16em] text-pcc-cobalt uppercase">
+                    {person.role}
+                  </span>
+                  <h3 class="mt-1.5 text-xl font-extrabold tracking-[-0.02em] text-pcc-ink">
+                    {person.fullName}
+                  </h3>
+                  <p class="mt-3 text-sm leading-relaxed text-pcc-muted">{person.description}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Unit organisasi -->
+    {
+      sections.map((section, sectionIndex) => {
+        const Icon = section.icon;
+        return (
+          <section
+            id={section.id}
+            class:list={[
+              'section border-b border-pcc-line',
+              sectionIndex % 2 === 0 ? 'bg-white' : 'bg-pcc-surface',
+            ]}
+          >
+            <div class="container-pcc">
+              <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+                <div class="lg:col-span-3">
+                  <div class="lg:sticky lg:top-28">
+                    <div class="reveal flex items-center gap-3">
+                      <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-pcc-soft text-pcc-primary">
+                        <Icon class="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span class="text-[10px] font-bold tracking-[0.16em] text-pcc-muted uppercase">
+                        {section.short}
+                      </span>
+                    </div>
+                    <h2 class="reveal text-h2 mt-4 text-pcc-ink" style="--reveal-delay: 50ms">
+                      {section.label}
+                    </h2>
+                    <p class="reveal mt-3 text-sm leading-relaxed text-pcc-muted" style="--reveal-delay: 90ms">
+                      {section.description}
+                    </p>
+                    <p class="reveal mt-4 inline-flex items-center gap-2 rounded-lg border border-pcc-border bg-white px-3 py-2 text-xs font-semibold text-pcc-muted" style="--reveal-delay: 120ms">
+                      <span class="h-1.5 w-1.5 rounded-full bg-pcc-primary" aria-hidden="true"></span>
+                      {groupCount(section.groups)} pengurus · {section.groups.length} unit
+                    </p>
+                  </div>
+                </div>
+
+                <div class="space-y-10 lg:col-span-9">
+                  {section.groups.map((group) => (
+                    <div>
+                      <div class="reveal flex flex-wrap items-end justify-between gap-3 border-b border-pcc-line pb-4">
+                        <div>
+                          <h3 class="text-h3 text-pcc-ink">{group.name}</h3>
+                          <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-pcc-muted">
+                            {group.description}
+                          </p>
+                        </div>
+                        <span class="rounded-full border border-pcc-border bg-white px-3 py-1 text-[11px] font-bold text-pcc-muted tabular-nums">
+                          {group.members.length} orang
+                        </span>
+                      </div>
+
+                      <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+                        {group.members.map((member, memberIndex) => (
+                          <MemberCard
+                            fullName={member.fullName}
+                            shortName={member.shortName}
+                            role={member.role}
+                            unit={group.name.replace('Divisi ', '').replace('Departemen ', '')}
+                            photo={member.photo}
+                            featured={memberIndex === 0}
+                            delayMs={(memberIndex % 4) * 45}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })
+    }
+
+    <CTA />
+  </main>
+</Layout>

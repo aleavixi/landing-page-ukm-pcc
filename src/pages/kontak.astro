@@ -1,0 +1,213 @@
+---
+import {
+  ArrowUpRight,
+  Facebook,
+  Instagram,
+  Mail,
+  MapPin,
+  MessagesSquare,
+  Music2,
+  Twitter,
+  Youtube,
+} from 'lucide-astro';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CTA from '../components/CTA.astro';
+import { siteMeta, socialLinks } from '../data/navigation.js';
+
+const socialIcon = {
+  Instagram,
+  YouTube: Youtube,
+  TikTok: Music2,
+  X: Twitter,
+  Facebook,
+} as const;
+
+const socials = socialLinks.map((social) => ({
+  ...social,
+  Icon: socialIcon[social.name as keyof typeof socialIcon] ?? ArrowUpRight,
+}));
+
+const faqs = [
+  {
+    question: 'Bagaimana cara bergabung dengan UKM PCC?',
+    answer:
+      'Pendaftaran anggota mengikuti open recruitment resmi yang diumumkan melalui kanal komunikasi UKM PCC. Pantau Instagram @pccpolines untuk informasi terbaru.',
+  },
+  {
+    question: 'Di mana sekretariat UKM PCC?',
+    answer:
+      'Sekretariat berada di lingkungan Politeknik Negeri Semarang, Jl. Prof. Sudarto, Tembalang, Semarang. Silakan hubungi email resmi sebelum berkunjung.',
+  },
+  {
+    question: 'Apakah PCC terbuka untuk kolaborasi?',
+    answer:
+      'Ya. PCC terbuka untuk kolaborasi kegiatan, workshop, maupun proyek teknologi. Sampaikan proposal atau rencana kolaborasi melalui email resmi.',
+  },
+];
+---
+
+<Layout
+  title="Kontak — UKM PCC Politeknik Negeri Semarang"
+  description="Hubungi UKM PCC Politeknik Negeri Semarang melalui email resmi, sekretariat, dan kanal media sosial untuk informasi kegiatan, kolaborasi, dan keanggotaan."
+>
+  <main id="main-content">
+    <PageHeader
+      eyebrow="Kontak"
+      title="Mari terhubung dan bertumbuh bersama."
+      description="Untuk informasi keanggotaan, kolaborasi, atau kegiatan, hubungi sekretariat dan kanal resmi UKM PCC."
+      breadcrumbLabel="Kontak"
+      index="05"
+      meta="Kanal komunikasi resmi UKM PCC Politeknik Negeri Semarang"
+    />
+
+    <!-- Kanal kontak -->
+    <section class="section border-b border-pcc-line bg-white">
+      <div class="container-pcc">
+        <div class="grid gap-5 lg:grid-cols-12">
+          <article class="reveal card flex flex-col p-6 sm:p-7 lg:col-span-5">
+            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-pcc-soft text-pcc-primary">
+              <Mail class="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h2 class="text-h3 mt-5 text-pcc-ink">Email resmi</h2>
+            <p class="mt-2 text-sm leading-relaxed text-pcc-muted">
+              Kanal utama untuk informasi keanggotaan, kolaborasi, dan surat resmi organisasi.
+            </p>
+            <a
+              href={`mailto:${siteMeta.email}`}
+              class="mt-4 inline-flex items-center gap-2 text-sm font-bold break-all text-pcc-primary transition-colors hover:text-pcc-deep"
+            >
+              {siteMeta.email}
+              <ArrowUpRight class="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
+            <a href={`mailto:${siteMeta.email}`} class="btn btn-primary btn-sm mt-6 w-fit">
+              Kirim Email
+            </a>
+          </article>
+
+          <article class="reveal card flex flex-col p-6 sm:p-7 lg:col-span-7" style="--reveal-delay: 70ms">
+            <div class="flex items-start justify-between gap-4">
+              <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-pcc-soft text-pcc-primary">
+                <MapPin class="h-5 w-5" aria-hidden="true" />
+              </span>
+              <a
+                href="https://maps.google.com/?q=Politeknik+Negeri+Semarang"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link-arrow !min-h-9 text-xs"
+              >
+                Lihat peta
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </div>
+            <h2 class="text-h3 mt-5 text-pcc-ink">Sekretariat</h2>
+            <p class="mt-2 text-sm leading-relaxed text-pcc-muted">{siteMeta.address}</p>
+
+            <div class="mt-6 grid gap-3 border-t border-pcc-line pt-5 sm:grid-cols-2">
+              <div class="rounded-xl bg-pcc-surface px-4 py-3">
+                <p class="text-[10px] font-bold tracking-[0.14em] text-pcc-muted uppercase">
+                  Institusi
+                </p>
+                <p class="mt-1 text-sm font-bold text-pcc-ink">{siteMeta.institution}</p>
+              </div>
+              <div class="rounded-xl bg-pcc-surface px-4 py-3">
+                <p class="text-[10px] font-bold tracking-[0.14em] text-pcc-muted uppercase">
+                  Berdiri
+                </p>
+                <p class="mt-1 text-sm font-bold text-pcc-ink">{siteMeta.foundedDate}</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Media sosial -->
+        <div class="reveal mt-5 card p-6 sm:p-7" style="--reveal-delay: 120ms">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-start gap-3.5">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pcc-soft text-pcc-primary">
+                <MessagesSquare class="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 class="text-h3 text-pcc-ink">Kanal resmi</h2>
+                <p class="mt-1 text-sm leading-relaxed text-pcc-muted">
+                  Ikuti kanal berikut untuk informasi kegiatan dan open recruitment.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {
+              socials.map(({ name, handle, url, Icon }) => (
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group flex items-center gap-3 rounded-xl border border-pcc-border bg-white px-3.5 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-pcc-primary/35 hover:shadow-sm"
+                >
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pcc-soft text-pcc-primary transition-colors group-hover:bg-pcc-primary group-hover:text-white">
+                    <Icon class="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold text-pcc-ink">{name}</span>
+                    <span class="block truncate text-[11px] text-pcc-muted">{handle}</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section border-b border-pcc-line bg-pcc-surface">
+      <div class="container-pcc">
+        <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <div class="lg:col-span-4">
+            <span class="text-eyebrow text-pcc-primary">Informasi</span>
+            <h2 class="text-h2 mt-3 text-pcc-ink balance">Pertanyaan yang sering diajukan.</h2>
+            <p class="mt-3 text-sm leading-relaxed text-pcc-muted">
+              Belum menemukan jawaban yang kamu cari? Hubungi email resmi UKM PCC.
+            </p>
+            <a href={`mailto:${siteMeta.email}`} class="link-arrow mt-5">
+              Tanyakan langsung
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+
+          <div class="space-y-3 lg:col-span-8">
+            {
+              faqs.map((faq, index) => (
+                <details
+                  class="reveal card group overflow-hidden p-0"
+                  style={`--reveal-delay: ${index * 60}ms`}
+                  open={index === 0}
+                >
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-bold text-pcc-ink transition-colors hover:text-pcc-primary [&::-webkit-details-marker]:hidden">
+                    <span>{faq.question}</span>
+                    <span
+                      class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-pcc-soft text-pcc-primary transition-transform duration-200 group-open:rotate-45"
+                      aria-hidden="true"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p class="border-t border-pcc-line px-5 py-4 text-sm leading-relaxed text-pcc-muted">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <CTA
+      eyebrow="Bergabung"
+      title="Jadilah bagian dari perjalanan PCC."
+      description="Pantau open recruitment resmi dan mulai langkahmu bersama komunitas teknologi Politeknik Negeri Semarang."
+    />
+  </main>
+</Layout>
