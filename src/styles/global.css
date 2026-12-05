@@ -290,6 +290,8 @@
 /* Eyebrow chip */
 .chip {
   display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   border: 1px solid rgba(3, 65, 140, 0.16);
